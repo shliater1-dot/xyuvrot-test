@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тест по клинической лабораторной диагностике</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            color: #1e2a3a;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 20px 25px 40px;
+        }
+        h1 {
+            font-size: 1.7rem;
+            margin-top: 0;
+            margin-bottom: 0.3rem;
+            color: #0b3b5f;
+            border-left: 5px solid #2c7da0;
+            padding-left: 20px;
+        }
+        .sub {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 12px;
+            padding-left: 25px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .question-card {
+            background: #ffffff;
+            border-radius: 24px;
+            margin-bottom: 24px;
+            padding: 18px 20px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .question-text {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 16px;
+            color: #0f2c3d;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 16px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 40px;
+            background: #fefefe;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .option:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #2c7da0;
+        }
+        .option label {
+            flex: 1;
+            cursor: pointer;
+            font-weight: 500;
+            color: #1e293b;
+        }
+        .feedback {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: #f1f5f9;
+            border-left: 5px solid #94a3b8;
+        }
+        .feedback.correct {
+            background: #e0f2e9;
+            border-left-color: #2e7d64;
+            color: #145c44;
+        }
+        .feedback.incorrect {
+            background: #ffe6e5;
+            border-left-color: #c2410c;
+            color: #9b2c1d;
+        }
+        .result-panel {
+            background: #eef2ff;
+            border-radius: 28px;
+            padding: 20px 25px;
+            margin: 30px 0 20px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            position: sticky;
+            bottom: 10px;
+        }
+        button {
+            background: #2c7da0;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin: 5px 8px;
+        }
+        button:hover {
+            background: #1f5e7a;
+            transform: scale(0.98);
+        }
+        .reset-btn { background: #475569; }
+        .footer-note { text-align: center; font-size: 0.75rem; color: #5b687c; margin-top: 20px; }
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .question-text { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🩸 Тест по клинической лабораторной диагностике</h1>
+    <div class="sub">
+        🔀 Порядок вопросов и вариантов ответов случайный каждый раз<br>
+        📋 Без букв — только текст вариантов · Сразу видно, верно или нет
+    </div>
+    <div id="test-container"></div>
+    <div class="result-panel">
+        ✅ Результат: <span id="scoreDisplay">0</span> / <span id="totalCount">0</span>
+        <div style="margin-top: 12px;">
+            <button id="resetBtn" class="reset-btn">⟳ Сбросить ответы</button>
+            <button id="reshuffleBtn" class="reset-btn" style="background:#5b6e8c;">🎲 Новая случайная версия</button>
+        </div>
+    </div>
+    <div class="footer-note">
+        * Каждый раз вопросы и варианты ответов перемешиваются. Правильный ответ не показывается.
+    </div>
+</div>
+
+<script>
+    // ===================== БАЗА ВОПРОСОВ =====================
+    const questionsBank = [];
+
+    function addQuestion(text, variants, correctText) {
+        questionsBank.push({ text, variants, correctText });
+    }
+
+    // Вопрос 1
+    addQuestion("1. Норма WBC (лейкоцитов) в ×10⁹/л?", 
+        ["4,0 – 9,0", "2,0 – 7,0", "10,0 – 15,0", "1,0 – 3,0"], 
+        "4,0 – 9,0");
+
+    // Вопрос 2
+    addQuestion("2. Норма RBC для женщин в ×10¹²/л?", 
+        ["3,8 – 4,5", "4,8 – 5,5", "2,5 – 3,5", "5,0 – 6,0"], 
+        "3,8 – 4,5");
+
+    // Вопрос 3
+    addQuestion("3. Норма гематокрита (HCT) для женщин в %?", 
+        ["35 – 45 %", "45 – 55 %", "25 – 35 %", "50 – 60 %"], 
+        "35 – 45 %");
+
+    // Вопрос 4
+    addQuestion("4. Норма MCV (объём эритроцита) в фл?", 
+        ["80 – 100 фл", "100 – 120 фл", "60 – 80 фл", "40 – 60 фл"], 
+        "80 – 100 фл");
+
+    // Вопрос 5
+    addQuestion("5. Норма MCH (гемоглобин в эритроците) в пг?", 
+        ["27 – 34 пг", "35 – 42 пг", "15 – 25 пг", "45 – 55 пг"], 
+        "27 – 34 пг");
+
+    // Вопрос 6
+    addQuestion("6. Норма MCHC (концентрация гемоглобина) в г/л?", 
+        ["310 – 360 г/л", "400 – 450 г/л", "200 – 250 г/л", "500 – 550 г/л"], 
+        "310 – 360 г/л");
+
+    // Вопрос 7
+    addQuestion("7. Норма PLT (тромбоцитов) в ×10⁹/л?", 
+        ["180 – 320", "400 – 500", "100 – 150", "50 – 100"], 
+        "180 – 320");
+
+    // Вопрос 8
+    addQuestion("8. Норма RET (ретикулоцитов) в %?", 
+        ["0,5 – 1,5 %", "2,0 – 4,0 %", "5,0 – 8,0 %", "0,0 – 0,1 %"], 
+        "0,5 – 1,5 %");
+
+    // Вопрос 9
+    addQuestion("9. Норма нейтрофилов (NEUT) в %?", 
+        ["47 – 72 %", "70 – 90 %", "30 – 50 %", "10 – 20 %"], 
+        "47 – 72 %");
+
+    // Вопрос 10
+    addQuestion("10. Норма лимфоцитов (LYMPH) в %?", 
+        ["19 – 37 %", "50 – 70 %", "10 – 20 %", "0 – 5 %"], 
+        "19 – 37 %");
+
+    // Вопрос 11
+    addQuestion("11. Норма моноцитов (MONO) в %?", 
+        ["3 – 11 %", "15 – 25 %", "0 – 1 %", "30 – 40 %"], 
+        "3 – 11 %");
+
+    // Вопрос 12
+    addQuestion("12. Норма эозинофилов (EO) в %?", 
+        ["0,5 – 5 %", "10 – 15 %", "20 – 30 %", "0 – 0,1 %"], 
+        "0,5 – 5 %");
+
+    // Вопрос 13
+    addQuestion("13. Норма базофилов (BASO) в %?", 
+        ["0 – 1 %", "5 – 10 %", "10 – 15 %", "1 – 5 %"], 
+        "0 – 1 %");
+
+    // Вопрос 14
+    addQuestion("14. Прозрачность мочи в норме?", 
+        ["прозрачная", "мутная", "слегка опалесцирующая", "с хлопьями"], 
+        "прозрачная");
+
+    // Вопрос 15
+    addQuestion("15. Цвет мочи в норме?", 
+        ["желтый / соломенно-желтый", "темно-коричневый", "красный", "зеленоватый"], 
+        "желтый / соломенно-желтый");
+
+    // Вопрос 16
+    addQuestion("16. Относительная плотность мочи в норме?", 
+        ["1,005 – 1,025", "1,030 – 1,050", "1,000 – 1,005", "1,050 – 1,080"], 
+        "1,005 – 1,025");
+
+    // Вопрос 17
+    addQuestion("17. pH мочи в норме?", 
+        ["5,0 – 7,5", "8,0 – 9,0", "3,0 – 4,0", "7,5 – 8,5"], 
+        "5,0 – 7,5");
+
+    // Вопрос 18
+    addQuestion("18. Белок в моче в норме?", 
+        ["отрицательно", "0,3 – 0,5 г/л", "1,0 – 2,0 г/л", "0,1 – 0,3 г/л"], 
+        "отрицательно");
+
+    // Вопрос 19
+    addQuestion("19. Глюкоза в моче в норме?", 
+        ["отрицательно", "1,0 – 2,0 ммоль/л", "5,0 – 10,0 ммоль/л", "следы"], 
+        "отрицательно");
+
+    // Вопрос 20
+    addQuestion("20. Нитриты в моче в норме?", 
+        ["отрицательно", "положительно", "1–2 плюса", "следы"], 
+        "отрицательно");
+
+    // Вопрос 21
+    addQuestion("21. Лейкоциты в моче (п/зр) — норма?", 
+        ["до 5", "10 – 20", "20 – 30", "отсутствуют"], 
+        "до 5");
+
+    // Вопрос 22
+    addQuestion("22. Эритроциты в моче (п/зр) — норма?", 
+        ["0 – 2", "10 – 15", "5 – 10", "15 – 20"], 
+        "0 – 2");
+
+    // Вопрос 23
+    addQuestion("23. Плоский эпителий в моче — норма?", 
+        ["единичные клетки (до 5–10 в п/зр)", "отсутствует", "покрывает всё поле зрения", "20 – 30 в п/зр"], 
+        "единичные клетки (до 5–10 в п/зр)");
+
+    // Вопрос 24
+    addQuestion("24. Цилиндры в моче — норма?", 
+        ["единичные гиалиновые", "10 – 20 в п/зр", "отсутствуют", "5 – 10 в п/зр"], 
+        "единичные гиалиновые");
+
+    // Вопрос 25
+    addQuestion("25. Бактерии в моче — норма?", 
+        ["отсутствуют", "умеренно", "единичные", "много"], 
+        "отсутствуют");
+
+    // Вопрос 26
+    addQuestion("26. Норма RBC для мужчин в ×10¹²/л?", 
+        ["4,5 – 5,1", "4,8 – 5,5", "2,5 – 3,5", "5,0 – 6,0"], 
+        "4,5 – 5,1");
+
+    // Вопрос 27 (женщины)
+    addQuestion("27. Норма HGB для женщин в г/л?", 
+        ["120 – 140", "130 – 160", "100 – 120", "80 – 130"], 
+        "120 – 140");
+
+    // Вопрос 28 (мужчины)
+    addQuestion("28. Норма HGB для мужчин в г/л?", 
+        ["130 – 160", "120 – 140", "100 – 120", "80 – 130"], 
+        "130 – 160");
+
+    // ===================== ФУНКЦИИ ПЕРЕМЕШИВАНИЯ =====================
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function buildRandomTest() {
+        let shuffledQuestions = shuffleArray([...questionsBank]);
+        return shuffledQuestions.map(q => {
+            let shuffledVariants = shuffleArray([...q.variants]);
+            return {
+                originalText: q.text,
+                shuffledVariants: shuffledVariants,
+                correctText: q.correctText
+            };
+        });
+    }
+
+    let currentQuestions = buildRandomTest();
+    let userAnswers = new Array(currentQuestions.length).fill(null);
+
+    function renderTest() {
+        const container = document.getElementById('test-container');
+        container.innerHTML = '';
+        currentQuestions.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-text';
+            questionDiv.innerText = q.originalText;
+            card.appendChild(questionDiv);
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            q.shuffledVariants.forEach((variant, optIdx) => {
+                const radioId = `q${idx}_opt${optIdx}`;
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `question${idx}`;
+                radio.value = variant;
+                radio.id = radioId;
+                if (userAnswers[idx] === variant) radio.checked = true;
+                radio.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        userAnswers[idx] = variant;
+                        showFeedback(idx, variant);
+                        updateScore();
+                    }
+                });
+                const label = document.createElement('label');
+                label.htmlFor = radioId;
+                label.innerText = variant;
+                optionDiv.appendChild(radio);
+                optionDiv.appendChild(label);
+                optionsDiv.appendChild(optionDiv);
+            });
+            card.appendChild(optionsDiv);
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback';
+            feedbackDiv.id = `fb-${idx}`;
+            card.appendChild(feedbackDiv);
+            container.appendChild(card);
+            if (userAnswers[idx] !== null) showFeedback(idx, userAnswers[idx]);
+        });
+        document.getElementById('totalCount').innerText = currentQuestions.length;
+        updateScore();
+    }
+
+    function showFeedback(idx, selectedText) {
+        const fbDiv = document.getElementById(`fb-${idx}`);
+        const q = currentQuestions[idx];
+        if (!selectedText) {
+            fbDiv.innerHTML = '⚡ Ответ не выбран';
+            fbDiv.className = 'feedback';
+            return;
+        }
+        const isCorrect = (selectedText === q.correctText);
+        if (isCorrect) {
+            fbDiv.innerHTML = '✅ Верно!';
+            fbDiv.className = 'feedback correct';
+        } else {
+            fbDiv.innerHTML = '❌ Неверно. Попробуйте ещё раз.';
+            fbDiv.className = 'feedback incorrect';
+        }
+    }
+
+    function updateScore() {
+        let correct = 0;
+        for (let i = 0; i < currentQuestions.length; i++) {
+            if (userAnswers[i] && userAnswers[i] === currentQuestions[i].correctText) correct++;
+        }
+        document.getElementById('scoreDisplay').innerText = correct;
+    }
+
+    function resetAll() {
+        userAnswers = new Array(currentQuestions.length).fill(null);
+        renderTest();
+    }
+
+    function newRandomVersion() {
+        currentQuestions = buildRandomTest();
+        userAnswers = new Array(currentQuestions.length).fill(null);
+        renderTest();
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('reshuffleBtn').addEventListener('click', newRandomVersion);
+    renderTest();
+</script>
+</body>
+</html>
